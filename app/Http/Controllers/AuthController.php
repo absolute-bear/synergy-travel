@@ -29,7 +29,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home'))
+        return redirect()->intended(route('trips.index'))
             ->with('success', 'Добро пожаловать, '.$user->username.'!');
     }
 
@@ -48,7 +48,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home'));
+        return redirect()->intended(route('trips.index'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -57,6 +57,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home');
+        return redirect()->route('trips.index');
     }
 }
