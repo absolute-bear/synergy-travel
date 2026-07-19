@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTripRequest;
+use App\Http\Requests\UpdateTripRequest;
 use App\Models\Trip;
 use App\Models\User;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -68,6 +71,43 @@ class TripController extends Controller
         $trip->load('author');
 
         return view('trips.show', compact('trip'));
+    }
+
+    public function create(): View
+    {
+        return view('trips.create');
+    }
+
+    public function store(StoreTripRequest $request): RedirectResponse
+    {
+        $trip = $request->user()->trips()->create($request->validated());
+
+        return redirect()->route('trips.show', $trip)->with('success', 'Путешествие добавлено.');
+    }
+
+    public function edit(Trip $trip): View
+    {
+        $this->authorize('update', $trip);
+
+        return view('trips.edit', compact('trip'));
+    }
+
+    public function update(UpdateTripRequest $request, Trip $trip): RedirectResponse
+    {
+        $this->authorize('update', $trip);
+
+        $trip->update($request->validated());
+
+        return redirect()->route('trips.show', $trip)->with('success', 'Путешествие обновлено.');
+    }
+
+    public function destroy(Trip $trip): RedirectResponse
+    {
+        $this->authorize('delete', $trip);
+
+        $trip->delete();
+
+        return redirect()->route('trips.mine')->with('success', 'Путешествие удалено.');
     }
 
     private function query(string $sortBy, string $order): Builder
