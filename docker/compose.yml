@@ -1,0 +1,55 @@
+name: synergy-travel
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    user: "1000:1000"
+    working_dir: /app
+    volumes:
+      - ../:/app
+    ports:
+      - "8000:8000"
+    environment:
+      HOME: /tmp
+      COMPOSER_HOME: /tmp/composer
+      npm_config_cache: /tmp/npm
+    depends_on:
+      db:
+        condition: service_healthy
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  vite:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    user: "1000:1000"
+    working_dir: /app
+    volumes:
+      - ../:/app
+    ports:
+      - "5173:5173"
+    environment:
+      HOME: /tmp
+      npm_config_cache: /tmp/npm
+    command: npm run dev
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: synergy_travel
+      POSTGRES_USER: synergy
+      POSTGRES_PASSWORD: synergy
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synergy -d synergy_travel"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dbdata:
