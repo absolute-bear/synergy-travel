@@ -11,7 +11,10 @@
 
             <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mt-4">
                 <div>
-                    <h1 class="h2 fw-bold mb-1">{{ $trip->title }}</h1>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h1 class="h2 fw-bold mb-0">{{ $trip->title }}</h1>
+                        <span class="badge text-bg-light border">★ {{ $trip->averageRating() }}</span>
+                    </div>
                     <div class="d-flex align-items-center gap-2 text-secondary small">
                         @include('partials.avatar', ['name' => $trip->author->username, 'size' => 24])
                         <span>{{ $trip->author->username }} · {{ $trip->created_at->translatedFormat('j F Y') }}</span>
